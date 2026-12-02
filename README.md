@@ -5,7 +5,7 @@
 > availability). Ensure your configuration resolves provider `2.0.0` or newer.
 
 
-This module allows you to bulk import Terminal Server (TS) rules and sections from a JSON configuration file, and define the order of those rules and sections within the Cato policy. The Terminal Server policy is **flat** - no sub-policies exist for this type - and `cato_bulk_ts_move_rule` both orders and **publishes** the policy on every apply.
+This module allows you to bulk import Terminal Server (TS) rules and sections from a JSON configuration file, and define the order of those rules and sections within the Cato policy. The Terminal Server policy is **flat** - no sub-policies exist for this type - and `cato_bulk_terminal_server_move_rule` both orders and **publishes** the policy on every apply.
 
 ## Usage
 
@@ -50,9 +50,9 @@ The JSON file should contain a nested structure with the following key component
 
 ### How Rule Ordering Works
 
-- Sections are ordered by `section_index` and rules within a section by `index_in_section`, both applied by `cato_bulk_ts_move_rule`.
+- Sections are ordered by `section_index` and rules within a section by `index_in_section`, both applied by `cato_bulk_terminal_server_move_rule`.
 - A rule whose `rules_in_sections` row has `section_name: ""` (or references a section not managed by this module) is excluded from the move resource - it lands at `LAST_IN_POLICY` and its order is creation order only. These rows are surfaced via the `unordered_rules` output.
-- `cato_bulk_ts_move_rule` is this stack's single publisher: the rule/section resources only save to the draft policy. Without it, applies never go live.
+- `cato_bulk_terminal_server_move_rule` is this stack's single publisher: the rule/section resources only save to the draft policy. Without it, applies never go live.
 - Terminal Server ships **disabled** on new tenants - set `policy_enabled = true` (via the module) or enable it in the CMA for published rules to take effect.
 
 ### Parameters
@@ -128,7 +128,7 @@ import {
 }
 ```
 
-`cato_bulk_ts_move_rule` is plan-time orchestration - it republishes the whole policy on every apply and has no persisted object of its own to import, so it never appears in `migration.tf`. Same for the optional `cato_terminal_server_policy` enable/disable toggle: it's a tenant-wide singleton with no name/`for_each` to key an import block on.
+`cato_bulk_terminal_server_move_rule` is plan-time orchestration - it republishes the whole policy on every apply and has no persisted object of its own to import, so it never appears in `migration.tf`. Same for the optional `cato_terminal_server_policy` enable/disable toggle: it's a tenant-wide singleton with no name/`for_each` to key an import block on.
 
 Preview the adoption before anything touches state:
 
@@ -136,7 +136,7 @@ Preview the adoption before anything touches state:
 terraform plan
 ```
 
-Expect `N to import, 0 to add, 0 to change, 0 to destroy` (plus `cato_bulk_ts_move_rule` showing as an add, since it's never imported). Any non-zero "to change" on the imported resources means the JSON export is stale relative to the live policy - **re-export** (`catocli export ts_rules --json-filename all_ts_rules_and_sections.json`) and regenerate the locals above, rather than letting `terraform apply` overwrite the live policy with stale config.
+Expect `N to import, 0 to add, 0 to change, 0 to destroy` (plus `cato_bulk_terminal_server_move_rule` showing as an add, since it's never imported). Any non-zero "to change" on the imported resources means the JSON export is stale relative to the live policy - **re-export** (`catocli export ts_rules --json-filename all_ts_rules_and_sections.json`) and regenerate the locals above, rather than letting `terraform apply` overwrite the live policy with stale config.
 
 Once the plan is clean, adopt the resources into state:
 
@@ -156,7 +156,7 @@ An imperative alternative to Option A, for when native import blocks aren't prac
 ```bash
 catocli import ts_rules_to_tf config_data/all_ts_rules_and_sections.json \
   --module-name module.ts_rules --auto-approve
-terraform plan   # expect: only cato_bulk_ts_move_rule to add
+terraform plan   # expect: only cato_bulk_terminal_server_move_rule to add
 ```
 
 **Parameters:**
@@ -202,7 +202,7 @@ If unintended changes are made directly to rules and sections in the Cato Manage
    ```bash
    terraform apply
    ```
-   This will restore rules and sections to match your Terraform configuration and republish via `cato_bulk_ts_move_rule`.
+   This will restore rules and sections to match your Terraform configuration and republish via `cato_bulk_terminal_server_move_rule`.
 
 2. **Alternatively, re-export and compare:**
    ```bash
@@ -238,7 +238,7 @@ output "quick_reference" {
 
 # Rules that could not be ordered by the move resource
 output "rules_needing_attention" {
-  description = "rules_in_sections rows excluded from cato_bulk_ts_move_rule - creation-order only"
+  description = "rules_in_sections rows excluded from cato_bulk_terminal_server_move_rule - creation-order only"
   value       = module.ts_rules.unordered_rules
 }
 
@@ -284,7 +284,7 @@ No modules.
 
 | Name | Type |
 |------|------|
-| [cato_bulk_ts_move_rule.all_ts_rules](https://registry.terraform.io/providers/catonetworks/cato/latest/docs/resources/bulk_ts_move_rule) | resource |
+| [cato_bulk_terminal_server_move_rule.all_ts_rules](https://registry.terraform.io/providers/catonetworks/cato/latest/docs/resources/bulk_ts_move_rule) | resource |
 | [cato_terminal_server_policy.policy](https://registry.terraform.io/providers/catonetworks/cato/latest/docs/resources/terminal_server_policy) | resource |
 | [cato_terminal_server_rule.rules](https://registry.terraform.io/providers/catonetworks/cato/latest/docs/resources/terminal_server_rule) | resource |
 | [cato_terminal_server_section.sections](https://registry.terraform.io/providers/catonetworks/cato/latest/docs/resources/terminal_server_section) | resource |

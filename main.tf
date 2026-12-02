@@ -3,7 +3,7 @@
 # Bulk-manages the Cato Terminal Server (terminalServer) policy from one JSON
 # export produced by `catocli export ts_rules`:
 #   sections[] / rules[] / rules_in_sections[] - flat policy, no sub-policies.
-# cato_bulk_ts_move_rule applies ordering and republishes.
+# cato_bulk_terminal_server_move_rule applies ordering and republishes.
 # Rule fields: allowedHostIP (global IP range ref, required), excludeTraffic (global IP range refs).
 
 locals {
@@ -106,7 +106,7 @@ resource "cato_terminal_server_rule" "rules" {
 }
 
 # Ordering + republish on changes.
-resource "cato_bulk_ts_move_rule" "all_ts_rules" {
+resource "cato_bulk_terminal_server_move_rule" "all_ts_rules" {
   depends_on = [cato_terminal_server_section.sections, cato_terminal_server_rule.rules]
 
   section_data = local.move_section_data
